@@ -16,7 +16,9 @@ func (m Model) View() string {
 	case ViewTable:
 		return baseStyle.Render(m.Table.View()) + "\n" + m.statusBar() + "\n" + m.helpView()
 	case ViewFilter:
-		return fmt.Sprintf("Filter: %s\n\n%s", m.FilterInput.View(), baseStyle.Render(m.Table.View()))
+		filterInput := m.filterInputView()
+
+		return strings.Join([]string{filterInput, m.filterHelpView(), baseStyle.Render(m.Table.View())}, "\n\n")
 	case ViewFilePrompt:
 		return fmt.Sprintf("\n  Please enter the parquet file path:\n\n  %s\n\n  (Press Esc to quit)", m.FileInput.View())
 	case ViewDetail:
@@ -52,5 +54,25 @@ func (m Model) statusBar() string {
 }
 
 func (m Model) helpView() string {
-	return lipgloss.NewStyle().Foreground(lipgloss.Color("241")).Render("\n  ↑/↓: navigate • q: quit • /: filter\n")
+	return lipgloss.NewStyle().Foreground(lipgloss.Color("241")).Render("  ↑/↓: navigate • q: quit • /: filter • esc: reset filter • d: row detail • g: top • f: page down • b: page up")
+}
+
+func (m Model) filterHelpView() string {
+	help := []string{
+		"Plain text searches all columns.",
+		"Operators: =, !=, >, <, >=, <=, contains, like (%/_ wildcards, case-insensitive).",
+		"Logic: &: AND, |: OR. Example: name like A% & score>=80.",
+	}
+
+	return lipgloss.NewStyle().
+		Foreground(lipgloss.Color("241")).
+		Render("  " + strings.Join(help, "\n  "))
+}
+
+func (m Model) filterInputView() string {
+	// Keep input on its own lines without additional styling to avoid clipping the cursor.
+	return strings.Join([]string{
+		"Filter",
+		m.FilterInput.View(),
+	}, "\n")
 }

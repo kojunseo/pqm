@@ -1,6 +1,0 @@
-./compress.go
-./default.go
-./gzip.go
-./lz4.go
-./snappy.go
-./zstd.go

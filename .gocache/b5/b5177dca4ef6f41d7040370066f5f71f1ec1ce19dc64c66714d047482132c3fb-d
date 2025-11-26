@@ -1,5 +1,0 @@
-./arrow.go
-./csv.go
-./json.go
-./marshal.go
-./unmarshal.go

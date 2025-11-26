@@ -52,17 +52,29 @@ func (m *Model) applyFilter() {
 }
 
 func checkConditionString(row map[string]interface{}, condition string) bool {
-	ops := []string{">=", "<=", "!=", "=", ">", "<", "contains"}
 	var op string
 	var col string
 	var val string
 
-	for _, o := range ops {
+	for _, o := range []string{">=", "<=", "!=", "=", ">", "<"} {
 		if idx := strings.Index(condition, o); idx != -1 {
 			op = o
 			col = strings.TrimSpace(condition[:idx])
 			val = strings.TrimSpace(condition[idx+len(o):])
 			break
+		}
+	}
+
+	if op == "" {
+		lowerCond := strings.ToLower(condition)
+		for _, o := range []string{"contains", "like"} {
+			needle := " " + o + " "
+			if idx := strings.Index(lowerCond, needle); idx != -1 {
+				op = o
+				col = strings.TrimSpace(condition[:idx])
+				val = strings.TrimSpace(condition[idx+len(needle):])
+				break
+			}
 		}
 	}
 
@@ -78,17 +90,6 @@ func checkConditionString(row map[string]interface{}, condition string) bool {
 
 	// Column filter
 	rowVal, ok := row[col]
-	if !ok {
-		// Try case insensitive
-		for k, v := range row {
-			if strings.EqualFold(k, col) {
-				rowVal = v
-				ok = true
-				break
-			}
-		}
-	}
-
 	if ok {
 		return checkCondition(rowVal, op, val)
 	}
@@ -150,6 +151,45 @@ func checkCondition(rowVal interface{}, op, filterVal string) bool {
 		return strVal <= filterVal
 	case "contains":
 		return strings.Contains(strVal, filterVal)
+	case "like":
+		return likeMatch(strVal, filterVal)
 	}
 	return false
+}
+
+func likeMatch(value, pattern string) bool {
+	v := []rune(strings.ToLower(value))
+	p := []rune(strings.ToLower(pattern))
+
+	if len(p) == 0 {
+		return len(v) == 0
+	}
+
+	i, j := 0, 0
+	star := -1
+	match := 0
+
+	for i < len(v) {
+		switch {
+		case j < len(p) && (p[j] == v[i] || p[j] == '_'):
+			i++
+			j++
+		case j < len(p) && p[j] == '%':
+			star = j
+			match = i
+			j++
+		case star != -1:
+			j = star + 1
+			match++
+			i = match
+		default:
+			return false
+		}
+	}
+
+	for j < len(p) && p[j] == '%' {
+		j++
+	}
+
+	return j == len(p)
 }

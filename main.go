@@ -11,6 +11,11 @@ import (
 )
 
 func main() {
+	if !isTerminal() {
+		fmt.Println("This program requires a TTY (interactive terminal). Please run it directly in a terminal window.")
+		os.Exit(1)
+	}
+
 	var filename string
 	var rows []map[string]interface{}
 	var headers []string
@@ -30,4 +35,12 @@ func main() {
 		fmt.Printf("Alas, there's been an error: %v", err)
 		os.Exit(1)
 	}
+}
+
+func isTerminal() bool {
+	info, err := os.Stdout.Stat()
+	if err != nil {
+		return false
+	}
+	return info.Mode()&os.ModeCharDevice != 0
 }

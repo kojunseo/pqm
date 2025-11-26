@@ -18,9 +18,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "/":
 				m.State = ViewFilter
 				m.FilterInput.Focus()
+				m.adjustLayout()
 				return m, textinput.Blink
 			case "right":
-				if m.ColumnOffset < len(m.Headers)-1 {
+				if m.ColumnOffset < m.maxColumnOffset(m.effectiveTableWidth()) {
 					m.ColumnOffset++
 					m.refreshTable()
 				}
@@ -45,11 +46,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "enter":
 				m.applyFilter()
 				m.State = ViewTable
+				m.adjustLayout()
 				m.FilterInput.Blur()
 			case "esc":
-				m.State = ViewTable
-				m.FilterInput.Blur()
 				m.FilterInput.Reset()
+				m.applyFilter()
+				m.State = ViewTable
+				m.adjustLayout()
+				m.FilterInput.Blur()
 			}
 		case ViewFilePrompt:
 			switch msg.String() {
@@ -103,8 +107,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.Width = msg.Width
 		m.Height = msg.Height
-		m.Table.SetWidth(msg.Width - 4)
-		m.Table.SetHeight(msg.Height - 5) // Reserve space for help/filter
+		m.Table.SetWidth(msg.Width - tableFrameWidth)
+		m.adjustLayout()
+		m.refreshTable()
 
 	// Handle custom messages
 	case fileLoadedMsg:
@@ -114,8 +119,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.Filename = msg.filename
 		m.ColumnOffset = 0
 		m.Table = NewTable(m.Headers, m.RawData)
-		m.Table.SetWidth(m.Width - 4)
-		m.Table.SetHeight(m.Height - 5)
+		m.Table.SetWidth(m.Width - tableFrameWidth)
+		m.adjustLayout()
+		m.refreshTable()
 		m.State = ViewTable
 
 	case errMsg:

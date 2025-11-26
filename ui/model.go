@@ -59,7 +59,7 @@ func NewModel(filename string, data []map[string]interface{}, headers []string) 
 		state = ViewFilePrompt
 	}
 
-	return Model{
+	m := Model{
 		Table:        t,
 		FilterInput:  ti,
 		FileInput:    fi,
@@ -69,8 +69,46 @@ func NewModel(filename string, data []map[string]interface{}, headers []string) 
 		FilteredData: data,
 		Filename:     filename,
 	}
+
+	if len(headers) > 0 {
+		// Ensure initial render doesn't try to show all columns at once.
+		m.refreshTable()
+	}
+
+	return m
 }
 
 func (m Model) Init() tea.Cmd {
 	return nil
+}
+
+func (m *Model) adjustLayout() {
+	if m.Width > 0 {
+		inputWidth := m.effectiveTableWidth()
+		if inputWidth < 10 {
+			inputWidth = 10
+		}
+		m.FilterInput.Width = inputWidth
+	}
+
+	if m.Height == 0 {
+		return
+	}
+
+	availableHeight := m.Height - m.reservedLines()
+	if availableHeight < 3 {
+		availableHeight = 3
+	}
+
+	m.Table.SetHeight(availableHeight)
+}
+
+func (m Model) reservedLines() int {
+	switch m.State {
+	case ViewFilter:
+		// Filter view needs space for the input (2), a spacer, help (3), another spacer, and the table border (2).
+		return 9
+	default:
+		return 6 // status + help rows in table view
+	}
 }
