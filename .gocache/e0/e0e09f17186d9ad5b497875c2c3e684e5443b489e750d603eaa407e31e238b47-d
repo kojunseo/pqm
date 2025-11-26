@@ -1,0 +1,8 @@
+./detail.go
+./filter.go
+./load.go
+./model.go
+./sort.go
+./table.go
+./update.go
+./view.go
