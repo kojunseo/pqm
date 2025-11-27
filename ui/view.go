@@ -9,7 +9,7 @@ import (
 
 func (m Model) View() string {
 	if m.Err != nil {
-		return fmt.Sprintf("Error: %v\nPress q to quit", m.Err)
+		return fmt.Sprintf("Error: %v\nPress ^c to quit", m.Err)
 	}
 
 	switch m.State {

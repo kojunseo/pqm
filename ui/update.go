@@ -64,17 +64,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				filename := m.FileInput.Value()
 				if filename != "" {
 					// Load file
-					// We need to call parquet.ReadParquetFile here.
-					// But we can't import parquet in ui if ui is imported in main (circular dependency if we are not careful, but parquet is separate).
-					// Yes, ui can import parquet.
-					// Wait, ui imports parquet? No, currently ui doesn't import parquet.
-					// We should probably return a command to load file?
-					// Or just load it here synchronously (might freeze UI).
-					// For now, synchronous is fine for local files.
-					// But we need to import `pqm/parquet`.
 					return m, m.loadFile(filename)
 				}
-			case "esc", "q", "ctrl+c":
+			case "ctrl+c":
 				return m, tea.Quit
 			}
 		case ViewDetail:
@@ -156,11 +148,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.refreshTable()
 		m.refreshColumnTable()
 		m.State = ViewTable
+		return m, nil
 
 	case errMsg:
 		m.Err = msg.err
 		// Maybe show error state or just print it?
 		// For now, View handles m.Err check
+		return m, nil
 	}
 
 	switch m.State {
