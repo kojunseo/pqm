@@ -73,6 +73,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			switch msg.String() {
 			case "esc", "q":
 				m.State = ViewTable
+			case "up", "k":
+				m.DetailViewport.LineUp(1)
+			case "down", "j":
+				m.DetailViewport.LineDown(1)
+			case "pgup", "b":
+				m.DetailViewport.HalfViewUp()
+			case "pgdown", "f":
+				m.DetailViewport.HalfViewDown()
+			case "g":
+				m.DetailViewport.GotoTop()
+			case "G":
+				m.DetailViewport.GotoBottom()
 			}
 		case ViewColumns:
 			switch msg.String() {
@@ -130,6 +142,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.Table.SetWidth(tableWidth)
 		m.adjustLayout()
 		m.refreshTable()
+
+		// Adjust detail viewport size
+		vpWidth := msg.Width - 6   // Leave some margin
+		vpHeight := msg.Height - 8 // Leave space for header, footer, help
+		if vpWidth < 40 {
+			vpWidth = 40
+		}
+		if vpHeight < 10 {
+			vpHeight = 10
+		}
+		m.DetailViewport.Width = vpWidth
+		m.DetailViewport.Height = vpHeight
 
 	// Handle custom messages
 	case fileLoadedMsg:

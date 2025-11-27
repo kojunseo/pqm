@@ -14,9 +14,22 @@ var baseStyle = lipgloss.NewStyle().
 
 const (
 	defaultColumnWidth = 18
-	columnPaddingWidth = 4 // approximate padding/border between columns when rendered
-	tableFrameWidth    = 4 // border (2) + horizontal padding (1 per side)
+	columnPaddingWidth = 4   // approximate padding/border between columns when rendered
+	tableFrameWidth    = 4   // border (2) + horizontal padding (1 per side)
+	maxCellLength      = 100 // maximum characters to display in a table cell
 )
+
+// truncateString truncates a string to the specified maximum length,
+// adding an ellipsis (…) if truncation occurs.
+func truncateString(s string, max int) string {
+	if len(s) <= max {
+		return s
+	}
+	if max <= 1 {
+		return "…"
+	}
+	return s[:max-1] + "…"
+}
 
 func NewTable(headers []string, data []map[string]interface{}) table.Model {
 	// We will handle column visibility in the UpdateTableData or similar wrapper,
@@ -202,7 +215,9 @@ func buildRows(data []map[string]interface{}, headers []string) []table.Row {
 			if val == nil {
 				r[j] = "null"
 			} else {
-				r[j] = fmt.Sprintf("%v", val)
+				// Format and truncate to prevent performance issues with large values
+				formatted := fmt.Sprintf("%v", val)
+				r[j] = truncateString(formatted, maxCellLength)
 			}
 		}
 		rows[i] = r

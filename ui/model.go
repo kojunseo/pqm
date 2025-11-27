@@ -3,7 +3,9 @@ package ui
 import (
 	"github.com/charmbracelet/bubbles/table"
 	"github.com/charmbracelet/bubbles/textinput"
+	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 )
 
 type State int
@@ -41,6 +43,9 @@ type Model struct {
 	Width        int
 	Height       int
 	ColumnOffset int
+
+	// Detail view
+	DetailViewport viewport.Model
 }
 
 func NewModel(filename string, data []map[string]interface{}, headers []string) Model {
@@ -62,16 +67,25 @@ func NewModel(filename string, data []map[string]interface{}, headers []string) 
 		state = ViewFilePrompt
 	}
 
+	// Initialize detail viewport
+	vp := viewport.New(80, 20)
+	vp.Style = lipgloss.NewStyle().
+		BorderStyle(lipgloss.RoundedBorder()).
+		BorderForeground(lipgloss.Color("240")).
+		PaddingLeft(2).
+		PaddingRight(2)
+
 	m := Model{
-		Table:        t,
-		FilterInput:  ti,
-		FileInput:    fi,
-		State:        state,
-		RawData:      data,
-		Headers:      headers,
-		HiddenCols:   map[string]bool{},
-		FilteredData: data,
-		Filename:     filename,
+		Table:          t,
+		FilterInput:    ti,
+		FileInput:      fi,
+		State:          state,
+		RawData:        data,
+		Headers:        headers,
+		HiddenCols:     map[string]bool{},
+		FilteredData:   data,
+		Filename:       filename,
+		DetailViewport: vp,
 	}
 
 	if len(headers) > 0 {
