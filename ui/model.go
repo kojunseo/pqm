@@ -13,17 +13,20 @@ const (
 	ViewFilter
 	ViewFilePrompt
 	ViewDetail
+	ViewColumns
 )
 
 type Model struct {
-	Table       table.Model
-	FilterInput textinput.Model
-	FileInput   textinput.Model
-	State       State
+	Table        table.Model
+	ColumnCursor int
+	FilterInput  textinput.Model
+	FileInput    textinput.Model
+	State        State
 
 	// Data
 	RawData      []map[string]interface{}
 	Headers      []string
+	HiddenCols   map[string]bool
 	FilteredData []map[string]interface{}
 
 	// Meta
@@ -66,6 +69,7 @@ func NewModel(filename string, data []map[string]interface{}, headers []string) 
 		State:        state,
 		RawData:      data,
 		Headers:      headers,
+		HiddenCols:   map[string]bool{},
 		FilteredData: data,
 		Filename:     filename,
 	}

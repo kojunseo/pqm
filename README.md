@@ -18,23 +18,34 @@
 
 ### From Binary
 
-Download the latest release for your OS and architecture from the [Releases](https://github.com/gojunseo/parquet-opener/releases) page.
+Download the latest release for your OS and architecture from the [Releases](https://github.com/kojunseo/pqm/releases) page.
 
-**macOS / Linux:**
+#### macOS
 
-1. Download the archive (e.g., `pqm_Darwin_arm64.tar.gz`).
-2. Extract the binary:
-   ```bash
-   tar -xzf pqm_Darwin_arm64.tar.gz
-   ```
-3. Move it to your path:
-   ```bash
-   mv pqm /usr/local/bin/
-   ```
-4. Verify installation:
-   ```bash
-   pqm --version
-   ```
+**Apple Silicon (M1/M2/M3)**
+```bash
+curl -L -o pqm.tar.gz https://github.com/kojunseo/pqm/releases/latest/download/pqm_Darwin_arm64.tar.gz
+tar -xvf pqm.tar.gz
+sudo mv pqm /usr/local/bin/
+rm pqm.tar.gz
+```
+
+**Intel**
+```bash
+curl -L -o pqm.tar.gz https://github.com/kojunseo/pqm/releases/latest/download/pqm_Darwin_x86_64.tar.gz
+tar -xvf pqm.tar.gz
+sudo mv pqm /usr/local/bin/
+rm pqm.tar.gz
+```
+
+#### Linux (Ubuntu/Debian)
+
+```bash
+curl -L -o pqm.tar.gz https://github.com/kojunseo/pqm/releases/latest/download/pqm_Linux_x86_64.tar.gz
+tar -xvf pqm.tar.gz
+sudo mv pqm /usr/local/bin/
+rm pqm.tar.gz
+```
 
 ### From Source
 
@@ -68,6 +79,7 @@ pqm data.parquet
 | `Enter` | Apply filter |
 | `Esc` | Reset filter / Back to table |
 | `d` | View row details |
+| `c` | Edit columns (hidden, sort) |
 | `q` / `Ctrl+C` | Quit |
 
 ## Filtering Guide
@@ -86,6 +98,7 @@ Filter by specific columns using operators:
 - **Inequality**: `status!=deleted`
 - **Comparison**: `age>25`, `price<=100.50`
 - **Contains**: `name contains John`
+- **WildCard**: `name like %J`
 
 ### Logical Operators
 Combine multiple conditions using `&` (AND) and `|` (OR):

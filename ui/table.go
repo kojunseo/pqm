@@ -40,17 +40,7 @@ func createTable(headers []string, data []map[string]interface{}, offset, tableW
 		table.WithHeight(20), // Initial height, will be resized
 	)
 
-	s := table.DefaultStyles()
-	s.Header = s.Header.
-		BorderStyle(lipgloss.NormalBorder()).
-		BorderForeground(lipgloss.Color("240")).
-		BorderBottom(true).
-		Bold(false)
-	s.Selected = s.Selected.
-		Foreground(lipgloss.Color("229")).
-		Background(lipgloss.Color("57")).
-		Bold(false)
-	t.SetStyles(s)
+	t.SetStyles(defaultTableStyles())
 
 	return t
 }
@@ -79,6 +69,7 @@ func UpdateTableData(t table.Model, headers []string, data []map[string]interfac
 }
 
 func (m *Model) refreshTable() {
+	visibleHeaders := m.visibleHeaders()
 	tableWidth := m.effectiveTableWidth()
 	maxOffset := m.maxColumnOffset(tableWidth)
 
@@ -88,7 +79,7 @@ func (m *Model) refreshTable() {
 		m.ColumnOffset = 0
 	}
 
-	m.Table = UpdateTableData(m.Table, m.Headers, m.FilteredData, m.ColumnOffset, tableWidth)
+	m.Table = UpdateTableData(m.Table, visibleHeaders, m.FilteredData, m.ColumnOffset, tableWidth)
 }
 
 func sliceVisibleHeaders(headers []string, offset, tableWidth int) []string {
@@ -190,11 +181,12 @@ func (m *Model) effectiveTableWidth() int {
 }
 
 func (m *Model) maxColumnOffset(tableWidth int) int {
-	if len(m.Headers) == 0 {
+	headers := m.visibleHeaders()
+	if len(headers) == 0 {
 		return 0
 	}
-	visible := columnsThatFit(len(m.Headers), tableWidth)
-	maxOffset := len(m.Headers) - visible
+	visible := columnsThatFit(len(headers), tableWidth)
+	maxOffset := len(headers) - visible
 	if maxOffset < 0 {
 		return 0
 	}
@@ -216,4 +208,19 @@ func buildRows(data []map[string]interface{}, headers []string) []table.Row {
 		rows[i] = r
 	}
 	return rows
+}
+
+func (m *Model) visibleHeaders() []string {
+	if len(m.Headers) == 0 {
+		return nil
+	}
+
+	visible := make([]string, 0, len(m.Headers))
+	for _, h := range m.Headers {
+		if !m.HiddenCols[h] {
+			visible = append(visible, h)
+		}
+	}
+
+	return visible
 }

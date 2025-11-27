@@ -15,6 +15,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			switch msg.String() {
 			case "q", "ctrl+c":
 				return m, tea.Quit
+			case "c":
+				m.enterColumnView()
+				return m, nil
 			case "/":
 				m.State = ViewFilter
 				m.FilterInput.Focus()
@@ -79,6 +82,30 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "esc", "q":
 				m.State = ViewTable
 			}
+		case ViewColumns:
+			switch msg.String() {
+			case "esc", "q":
+				m.State = ViewTable
+			case "up", "k":
+				m.moveColumnCursor(-1)
+			case "down", "j":
+				m.moveColumnCursor(1)
+			case "v":
+				m.toggleColumnVisibility(m.selectedColumnName())
+			case "a":
+				m.toggleAllColumnsVisibility()
+			case "s":
+				col := m.selectedColumnName()
+				if col != "" {
+					if m.SortCol == col {
+						m.SortDesc = !m.SortDesc
+					} else {
+						m.SortCol = col
+						m.SortDesc = false
+					}
+					m.sortData()
+				}
+			}
 		}
 	case tea.MouseMsg:
 		if msg.Action == tea.MouseActionRelease && msg.Button == tea.MouseButtonLeft {
@@ -107,7 +134,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.Width = msg.Width
 		m.Height = msg.Height
-		m.Table.SetWidth(msg.Width - tableFrameWidth)
+		tableWidth := msg.Width - tableFrameWidth
+		m.Table.SetWidth(tableWidth)
 		m.adjustLayout()
 		m.refreshTable()
 
@@ -118,10 +146,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.FilteredData = msg.rows
 		m.Filename = msg.filename
 		m.ColumnOffset = 0
+		m.ColumnCursor = 0
+		m.HiddenCols = map[string]bool{}
+		m.SortCol = ""
+		m.SortDesc = false
 		m.Table = NewTable(m.Headers, m.RawData)
 		m.Table.SetWidth(m.Width - tableFrameWidth)
 		m.adjustLayout()
 		m.refreshTable()
+		m.refreshColumnTable()
 		m.State = ViewTable
 
 	case errMsg:

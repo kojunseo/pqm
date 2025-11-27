@@ -23,6 +23,8 @@ func (m Model) View() string {
 		return fmt.Sprintf("\n  Please enter the parquet file path:\n\n  %s\n\n  (Press Esc to quit)", m.FileInput.View())
 	case ViewDetail:
 		return m.detailView()
+	case ViewColumns:
+		return m.columnManagerView()
 	default:
 		return "Unknown state"
 	}
@@ -33,6 +35,9 @@ func (m Model) statusBar() string {
 
 	// Rows
 	status = append(status, fmt.Sprintf("Rows: %d/%d", len(m.FilteredData), len(m.RawData)))
+
+	// Columns
+	status = append(status, fmt.Sprintf("Cols: %d/%d", len(m.visibleHeaders()), len(m.Headers)))
 
 	// Sort
 	if m.SortCol != "" {
@@ -54,7 +59,7 @@ func (m Model) statusBar() string {
 }
 
 func (m Model) helpView() string {
-	return lipgloss.NewStyle().Foreground(lipgloss.Color("241")).Render("  ↑/↓: navigate • q: quit • /: filter • esc: reset filter • d: row detail • g: top • f: page down • b: page up")
+	return lipgloss.NewStyle().Foreground(lipgloss.Color("241")).Render("  ↑/↓: navigate • ←/→: columns • c: column view • q: quit • /: filter • esc: reset filter • d: row detail • g: top • f: page down • b: page up")
 }
 
 func (m Model) filterHelpView() string {
@@ -75,4 +80,33 @@ func (m Model) filterInputView() string {
 		"Filter",
 		m.FilterInput.View(),
 	}, "\n")
+}
+
+func (m Model) columnManagerView() string {
+	summary := fmt.Sprintf(
+		"Visible %d/%d • Hidden %d",
+		len(m.visibleHeaders()),
+		len(m.Headers),
+		len(m.Headers)-len(m.visibleHeaders()),
+	)
+
+	sortSummary := "Sort: none"
+	if m.SortCol != "" {
+		order := "asc"
+		if m.SortDesc {
+			order = "desc"
+		}
+		sortSummary = fmt.Sprintf("Sort: %s (%s)", m.SortCol, order)
+	}
+
+	return strings.Join([]string{
+		"Columns",
+		m.columnListView(),
+		lipgloss.NewStyle().Foreground(lipgloss.Color("241")).Render("  " + summary + " • " + sortSummary),
+		m.columnHelpView(),
+	}, "\n\n")
+}
+
+func (m Model) columnHelpView() string {
+	return lipgloss.NewStyle().Foreground(lipgloss.Color("241")).Render("  ↑/↓/j/k: navigate • v: toggle column • a: toggle all • s: sort by column • esc/q: back")
 }
